@@ -3,8 +3,22 @@ name: Tests
 on:
   push:
     branches: [ main, develop ]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - ".plan/**"
+      - "README*"
+      - "LICENSE"
+      - "CHANGELOG*"
   pull_request:
     branches: [ main, develop ]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - ".plan/**"
+      - "README*"
+      - "LICENSE"
+      - "CHANGELOG*"
 
 jobs:
   test-windows:
@@ -21,6 +35,16 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Cache PowerShell modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.local/share/powershell/Modules
+            ~/Documents/PowerShell/Modules
+          key: ${{ runner.os }}-powershell-pester-${{ hashFiles('.github/workflows/test.yml') }}
+          restore-keys: |
+            ${{ runner.os }}-powershell-pester-
+
       - name: Setup PowerShell
         shell: pwsh
         run: |
@@ -30,7 +54,9 @@ jobs:
       - name: Install Pester
         shell: pwsh
         run: |
-          Install-Module -Name Pester -MinimumVersion 5.0.0 -Force -SkipPublisherCheck
+          if (-not (Get-Module -ListAvailable -Name Pester -MinimumVersion 5.0.0)) {
+            Install-Module -Name Pester -MinimumVersion 5.0.0 -Scope CurrentUser -Force -SkipPublisherCheck
+          }
           Import-Module Pester
           Get-Module Pester
 
@@ -70,6 +96,16 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Cache PowerShell modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.local/share/powershell/Modules
+            ~/Documents/PowerShell/Modules
+          key: ${{ runner.os }}-powershell-pester-${{ hashFiles('.github/workflows/test.yml') }}
+          restore-keys: |
+            ${{ runner.os }}-powershell-pester-
+
       - name: Setup PowerShell
         shell: pwsh
         run: |
@@ -79,7 +115,9 @@ jobs:
       - name: Install Pester
         shell: pwsh
         run: |
-          Install-Module -Name Pester -MinimumVersion 5.0.0 -Force -SkipPublisherCheck
+          if (-not (Get-Module -ListAvailable -Name Pester -MinimumVersion 5.0.0)) {
+            Install-Module -Name Pester -MinimumVersion 5.0.0 -Scope CurrentUser -Force -SkipPublisherCheck
+          }
           Import-Module Pester
           Get-Module Pester
 
@@ -108,6 +146,16 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Cache PowerShell modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.local/share/powershell/Modules
+            ~/Documents/PowerShell/Modules
+          key: ${{ runner.os }}-powershell-pester-${{ hashFiles('.github/workflows/test.yml') }}
+          restore-keys: |
+            ${{ runner.os }}-powershell-pester-
+
       - name: Install PowerShell
         run: |
           # Update package list
@@ -132,7 +180,9 @@ jobs:
       - name: Install Pester
         shell: pwsh
         run: |
-          Install-Module -Name Pester -MinimumVersion 5.0.0 -Force -SkipPublisherCheck
+          if (-not (Get-Module -ListAvailable -Name Pester -MinimumVersion 5.0.0)) {
+            Install-Module -Name Pester -MinimumVersion 5.0.0 -Scope CurrentUser -Force -SkipPublisherCheck
+          }
           Import-Module Pester
           Get-Module Pester
 
@@ -161,10 +211,22 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Cache PowerShell modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.local/share/powershell/Modules
+            ~/Documents/PowerShell/Modules
+          key: ${{ runner.os }}-powershell-psscriptanalyzer-${{ hashFiles('.github/workflows/test.yml') }}
+          restore-keys: |
+            ${{ runner.os }}-powershell-psscriptanalyzer-
+
       - name: Install PSScriptAnalyzer
         shell: pwsh
         run: |
-          Install-Module -Name PSScriptAnalyzer -Force -SkipPublisherCheck
+          if (-not (Get-Module -ListAvailable -Name PSScriptAnalyzer)) {
+            Install-Module -Name PSScriptAnalyzer -Scope CurrentUser -Force -SkipPublisherCheck
+          }
           Import-Module PSScriptAnalyzer
 
       - name: Run PSScriptAnalyzer
